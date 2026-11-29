@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.0] — 2026-11-29
+
+- Pendant le développement (§4) : profils de permissions (`strict`, `moyen`, `ultra` dans le bac à sable), mode autonome hors du dépôt (`niveau`, `zoneSensible`, `fusionJalon`), hook de garde des fusions, ce qui reste toujours au porteur.
+- Leçons de pixel-atelier (tickets 027 et 028) : bac à sable, exclusions sous forme exacte, deux sorties trouvées en revue. Glossaire : « Bac à sable », « Mode autonome », « Profil de permissions ».
+
 ## [1.3.0] — 2026-11-27
 
 - Dépôt existant (§3) : scripts d'installation npm désactivés (`ignore-scripts`, `min-release-age`), inventaire revu par `nom@version`, fiche d'incident si une télémétrie est déjà partie.
