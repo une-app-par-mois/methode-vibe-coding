@@ -100,6 +100,38 @@ Le cycle est dans le `CLAUDE.md` du modèle ; ses points essentiels :
 - PR avec la DoD cochée et « ce qui n'a pas été vérifié ».
 - `ETAT.md` remplacé (100 lignes au plus), `PROMPTS.md` complété aux étapes importantes.
 
+### Permissions et mode autonome
+
+Deux réglages du porteur, qu'il est seul à changer : des règles « ask » protègent `.claude/` et le fichier du mode autonome. L'IA ne les modifie jamais.
+
+**Profil de permissions**. Le porteur copie l'un des trois fichiers de `.claude/permissions/` dans `.claude/settings.local.json`, qui n'est pas versionné. Les interdits, les demandes d'accord et les hooks de `.claude/settings.json` restent actifs avec chaque profil : un profil ne fait que réduire les questions sur le reste.
+
+- `strict` : lecture seule (lister, lire, `git status/diff/log`, `gh pr view/list`).
+- `moyen` : le travail courant d'un ticket (tests, lint, `git add/commit/switch`, push vers une branche de ticket, `gh pr create`).
+- `ultra` : toute commande, dans le bac à sable de Claude Code. Le réseau est limité aux hôtes de l'outillage, l'écriture est interdite dans les garde-fous, dans la configuration que les hooks exécutent et dans le réglage, et `allowUnsandboxedCommands` vaut `false`. Les identifiants de `gh` sont dans le trousseau du système, que le bac à sable ne voit pas : n'en exclure (`excludedCommands`) que des **formes exactes** (`gh pr view *`, `git commit -m *`, `git push origin ticket/*`…), jamais `gh *` ni `git push *`, et interdire les options et les variables qui font lancer un programme par git ou gh (`references/lecons.md`). Le reste revient au porteur, avec `!` : CI locale, `git pull`, push vers une branche de jalon.
+
+**Mode autonome**. Un fichier JSON **hors du dépôt** (par exemple `~/.config/<projet>/autonomie.json`), créé par le porteur, qu'aucune PR ne peut changer. Sans ce fichier, le mode est `manuel`. L'IA le lit en début de session.
+
+| Réglage | Valeurs | Effet |
+| --- | --- | --- |
+| `niveau` | `manuel` (défaut) · `ticket` · `jalon` | `ticket` : l'IA valide elle-même son plan et prend la recommandation de chaque choix technique ou d'architecture, notée sous « Choix automatiques » dans le ticket et la PR, jusqu'à la PR. `jalon` : de plus, elle enchaîne les tickets du jalon dans leur ordre. |
+| `zoneSensible` | `pause` (défaut) · `sans-pause` | `pause` : un ticket sensible attend la relecture du porteur. `sans-pause` : deux revues de sécurité (`/security-review`, puis un sous-agent qui n'a pas écrit le code) ; le porteur relit tous les tickets sensibles avant la fusion du jalon dans `main`. |
+| `fusionJalon` | `manuelle` (défaut) · `automatique` | `automatique` (avec `niveau` `jalon`) : l'IA fusionne seule dans la branche de jalon, après `/code-review` et un statut de CI vérifié. |
+
+Quel que soit le réglage, l'accord du porteur reste obligatoire pour :
+- la fusion dans `main` ;
+- toute dépense, quota compris ;
+- une nouvelle dépendance ;
+- une action extérieure ou irréversible ;
+- un choix de produit ou de sécurité ;
+- le changement d'un réglage.
+
+L'IA s'arrête après deux échecs de suite d'une même vérification.
+
+Un hook `PreToolUse` de Claude Code décide de chaque fusion, à la place d'une règle « ask ». Il n'accepte qu'une seule forme exacte, `gh pr merge <n> --repo <dépôt> --merge|--squash --match-head-commit <sha>`, et refuse ou demande tout le reste. Il ne permet seul que la fusion dans la branche de jalon, et seulement si le réglage le dit, si la CI du commit exact est verte et si la PR ne touche aucun garde-fou.
+
+**Limite, à dire au porteur** : des motifs de commande et un hook arrêtent les erreurs, pas une IA qui chercherait à les contourner. Une fusion déguisée par le shell n'est reconnue par aucune règle. Sur un dépôt privé sans règles de branche payantes, la relecture du porteur en fin de jalon reste la garantie.
+
 Les pièges à éviter, vécus sur quiz-lecons, sont dans `references/lecons.md` : lis-le avant de proposer une exception à une règle.
 
 Les mots et abréviations de la méthode (ADR, PRD, DoD, CI, jalon, zone sensible…) sont définis dans `references/glossaire.md` ; le modèle en contient la même copie (`docs/GLOSSAIRE-METHODE.md`). Quand le porteur demande ce que signifie un terme, réponds à partir de ce glossaire ; un terme nouveau de la méthode s'y ajoute, dans les deux copies.

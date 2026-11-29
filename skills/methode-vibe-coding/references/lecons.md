@@ -43,3 +43,17 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | `@scarf/scarf` (dépendance de développement) envoyait une télémétrie d'installation à chaque `npm ci` depuis le début du fork, contre la règle « aucune télémétrie » | `ignore-scripts=true` dès le premier ticket ; paquets à script d'installation revus par `nom@version` dans un contrôle bloquant ; fiche d'incident |
 | `ignore-scripts=true` empêche `npm ci` de lancer `prepare` : les hooks Husky ne s'activent plus | Documenter `npm ci && npm run prepare` dans `CLAUDE.md` le jour même |
 
+## Leçons de pixel-atelier : permissions et bac à sable (2026-11-29)
+
+| Piège vécu | Parade |
+| --- | --- |
+| Le porteur voulait moins de demandes d'accord sans tout permettre | Trois profils de permissions et un mode autonome hors du dépôt (SKILL.md §4) ; un hook décide des fusions, `main` reste au porteur |
+| `strict` semblait plus permissif qu'`ultra` | Expliquer les deux axes : ce que l'IA lance sans demander, et où la commande s'exécute (le bac à sable) |
+| Sur un Ubuntu récent, le bac à sable (bubblewrap) ne démarrait pas | Profil AppArmor pour `bwrap`, installé par le porteur |
+| `gh` répondait 401 dans le bac à sable ; `git commit` échouait (le stash de lint-staged butait sur un fichier d'environnement masqué) et `git push` aussi (identifiants demandés à `gh`) | Exclure ces commandes du bac à sable, et seulement sous des formes exactes |
+| La revue de sécurité a trouvé deux sorties du bac à sable dans les exclusions larges : `git push --receive-pack='<commande>' <chemin local>`, et `gh config set browser "<commande>"` puis `gh browse` | Exclusions limitées aux formes du cycle d'un ticket ; interdire `--receive-pack`, `--exec`, `gh config set`, `gh browse`, `--web` et les variables (`*EDITOR=`, `*BROWSER=`, `GIT_DIR`, `GIT_CONFIG*`…) |
+| Les hooks d'un commit exclu tournent hors du bac à sable, mais lisent une configuration modifiable dedans | Protéger en écriture `package.json`, `.npmrc`, ESLint, Prettier, gitleaks ; limite restante (fichier nouveau, `node_modules/`) écrite |
+| Une commande exclue mais enchaînée (`git commit … \| tail`) reste dans le bac à sable et échoue | Lancer chaque commande exclue seule |
+| La CI locale appelle `gh` depuis un script : sans jeton dans le bac à sable | Le porteur lance la CI et la vérification du statut (`!`) |
+| Un hook de garde refusait les commandes dont le texte cite une fusion ou un secret | Écrire ces textes dans un fichier (outil d'écriture), puis `--body-file`, `git commit -F` ou un script |
+
