@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.2] — 2026-11-30
+
+- Aligné sur le modèle `app-template` (garde des fusions et profil `ultra` durcis après revue) : en `ultra`, seuls des `gh pr` sortent du bac à sable, sans `--body-file`, `-F`, autre `--repo` ni substitution ; aucune commande `git` exclue, `git commit` reste dedans, les push reviennent au porteur (§4).
+- Mise en route (§2) : remplir `REPO` et `SENSITIVE_PATHS` de la garde des fusions, et le dossier du réglage dans `ultra`.
+- Leçons : exclusions `git` abandonnées, `gh pr` exclu sans lecture de fichier ni autre dépôt.
+
 ## [1.4.1] — 2026-11-30
 
 - `preparation-renforcee.md` aligné sur `SKILL.md` pour la fusion : l'IA fusionne selon le mode de CI ; vers `main`, CI verte, branche à jour et accord du porteur ; en zone sensible, après sa relecture (§1, §2.5, §5.2, §9.2, §9.3).
