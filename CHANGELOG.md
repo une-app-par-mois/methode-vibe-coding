@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2] — 2026-11-30
+
+- Aligné sur le modèle `app-template` (garde des fusions et profil `ultra` durcis après revue) : en `ultra`, seuls des `gh pr` sortent du bac à sable, sans `--body-file`, `-F`, autre `--repo` ni substitution ; aucune commande `git` exclue, `git commit` reste dedans, les push reviennent au porteur (§4).
+- Mise en route (§2) : remplir `REPO` et `SENSITIVE_PATHS` de la garde des fusions, et le dossier du réglage dans `ultra`.
+- §4 : aucun `sed` dans les profils ; `git push *:*` et `git push *groupe/*` refusés ; garde des fusions (fichiers par l'API avec anciens noms, `CLAUDE.md` de tout niveau et `.mcp.json`, piège `EXIT`, `REPO` comparé comme texte).
+- Leçons : conflit AppArmor `bwrap-userns-restrict` sur Ubuntu, `git commit` et `git push` jamais exclus, push par refspec, `sed`, durcissements de la garde des fusions, `gh pr` exclu sans lecture de fichier ni autre dépôt.
+
 ## [1.4.1] — 2026-11-30
 
 - `preparation-renforcee.md` aligné sur `SKILL.md` pour la fusion : l'IA fusionne selon le mode de CI ; vers `main`, CI verte, branche à jour et accord du porteur ; en zone sensible, après sa relecture (§1, §2.5, §5.2, §9.2, §9.3).
