@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.4.1] — 2026-11-30
+
+- `preparation-renforcee.md` aligné sur `SKILL.md` pour la fusion : l'IA fusionne selon le mode de CI ; vers `main`, CI verte, branche à jour et accord du porteur ; en zone sensible, après sa relecture (§1, §2.5, §5.2, §9.2, §9.3).
+
 ## [1.4.0] — 2026-11-29
 
 - Pendant le développement (§4) : profils de permissions (`strict`, `moyen`, `ultra` dans le bac à sable), mode autonome hors du dépôt (`niveau`, `zoneSensible`, `fusionJalon`), hook de garde des fusions, ce qui reste toujours au porteur.
