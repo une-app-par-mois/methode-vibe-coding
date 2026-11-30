@@ -7,7 +7,7 @@ Version 1 · 2026-11-11
 > **Version 2 · 2026-11-26 — deux niveaux et corrections tirées du bilan de quiz-lecons**
 >
 > - **Deux niveaux.** *Léger* (app locale, sans serveur, ni paiement, ni donnée sensible) : le modèle [`une-app-par-mois/app-template`](https://github.com/une-app-par-mois/app-template) suffit (cadrage d'une page, glossaire, zones sensibles, `CLAUDE.md`, conventions et DoD, garde-fous). *Renforcé* (serveur, paiement, mineurs, IA générative en production, stores) : ce document, **en partant du même modèle**. Le skill Claude Code `methode-vibe-coding` applique l'un ou l'autre.
-> - **Fusion** : l'IA fusionne quand toute la CI est verte (en CI locale : statut `ci-local` vérifié) et la branche à jour de `main` (et non plus le porteur seul, §2.5) ; en zone sensible, **après** la relecture du porteur, plus jamais après la fusion.
+> - **Fusion** : l'IA fusionne selon le mode de CI, et non plus le porteur seul (§2.5) : vers `main`, quand toute la CI est verte (en CI locale : statut `ci-local` vérifié), la branche à jour de `main` et avec l'accord du porteur ; en zone sensible, **après** la relecture du porteur, plus jamais après la fusion. Le corps du document est aligné sur cette règle depuis le 2026-11-30 (§1, §2.5, §5.2, §9.2, §9.3).
 > - **Journal** : `PROGRESS.md` (§10.4) devient `ETAT.md`, l'état courant en 100 lignes au plus, remplacé et non empilé ; l'historique vit dans les PR et `PROMPTS.md` (prompt clé, ce que l'IA a fait, ce que le porteur a corrigé). Un seul fichier d'état : pas de `SUIVI.md` en plus pendant le développement.
 > - **Aucune dérogation permanente** : si une règle est contournée deux fois, on la réécrit. **Mode de CI choisi au cadrage** : par ticket, par groupe (2 à 4 tickets liés) ou par jalon (une seule CI à la fin, mode par défaut). Dans un groupe, chaque ticket est fusionné sans CI après ses tests et `/code-review`, commits gardés ; la CI complète tourne sur la PR du groupe vers `main`. Un ticket en zone sensible reste dans son groupe, relu par le porteur avant sa fusion dans le groupe. Changer de mode est une décision datée. **Lieu de la CI et de la release** (GitHub Actions ou local) : choisis au cadrage, voir `SKILL.md`.
 > - **DoD courte** : 6 à 8 critères, le reste est vérifié par la machine.
@@ -20,7 +20,7 @@ Version 1 · 2026-11-11
 
 ## 1. L'idée de départ
 
-Dans un projet vibe codé, **l'IA écrit le code, les tests et la documentation ; l'humain décide, valide, teste et fusionne**. L'IA ne se souvient de rien d'une session à l'autre et applique ce qu'on lui donne à lire. La qualité du code dépend donc presque entièrement de la qualité des documents qu'elle lit.
+Dans un projet vibe codé, **l'IA écrit le code, les tests et la documentation ; l'humain décide, valide, teste et autorise la fusion dans la branche principale**. L'IA ne se souvient de rien d'une session à l'autre et applique ce qu'on lui donne à lire. La qualité du code dépend donc presque entièrement de la qualité des documents qu'elle lit.
 
 D'où la règle centrale : **aucune ligne de code applicatif avant que la préparation soit terminée**. La préparation produit des documents qui sont à la fois la documentation du projet **et les consignes de travail de l'IA**.
 
@@ -30,8 +30,8 @@ La préparation coûte du temps au début, mais elle évite le défaut classique
 
 | Rôle | Qui | Fait |
 |---|---|---|
-| **Porteur du projet** | L'humain | Décide du produit et des priorités. Valide chaque document et chaque ticket. Teste sur le vrai support (téléphone, navigateur…). Relit les zones sensibles. Seul à fusionner, seul à agir sur la production, les comptes et l'argent. |
-| **IA** | L'outil de code | Rédige les brouillons, cherche et vérifie les informations, propose des options avec une recommandation, code, teste, documente. Signale ses doutes et ce qu'elle n'a pas vérifié. Ne décide jamais seule d'un choix de produit, d'architecture, de sécurité ou de dépense. |
+| **Porteur du projet** | L'humain | Décide du produit et des priorités. Valide chaque document et chaque ticket. Teste sur le vrai support (téléphone, navigateur…). Relit les zones sensibles avant leur fusion. Donne son accord à chaque fusion dans la branche principale. Seul à agir sur la production, les comptes et l'argent. |
+| **IA** | L'outil de code | Rédige les brouillons, cherche et vérifie les informations, propose des options avec une recommandation, code, teste, documente, fusionne dans les conditions du §2.5. Signale ses doutes et ce qu'elle n'a pas vérifié. Ne décide jamais seule d'un choix de produit, d'architecture, de sécurité ou de dépense. |
 
 ---
 
@@ -85,7 +85,11 @@ Un fichier `docs/SUIVI.md`, **seule source** des pourcentages.
 ### 2.5 Git dès le premier jour
 
 - Le dépôt est créé **avant** le premier document. Un commit par étape logique, messages en français courts (« Domaine : ce qui change »).
-- Pendant la préparation, les documents peuvent aller directement sur la branche principale. Dès le premier ticket de code : une branche par ticket, PR, fusion par le porteur seulement.
+- Pendant la préparation, les documents peuvent aller directement sur la branche principale. Dès le premier ticket de code : une branche par ticket, PR, fusion par l'IA selon le mode de CI :
+  - dans une branche de groupe ou de jalon : après les tests et `/code-review`, commits gardés ;
+  - dans la branche principale : toute la CI verte sur le dernier commit (en CI locale : statut `ci-local` vérifié), branche à jour (jamais de rebase), **accord du porteur** ;
+  - en zone sensible : **après** la relecture du porteur ;
+  - jamais `--admin`, aucune branche supprimée. Le mode autonome et le hook de garde des fusions précisent qui accepte chaque fusion (`SKILL.md` §2 et §4).
 - **Jamais de secret** dans le dépôt (`.env` ignoré, l'IA ne le lit pas), jamais de données personnelles réelles (photos, noms, adresses vus dans des fichiers de test).
 
 ### 2.6 Les documents validés ne bougent pas en silence
@@ -144,11 +148,11 @@ Le plan de préparation s'**adapte** : on retire un livrable inutile (pas de con
 Le contrat entre l'humain et l'IA. Elle contient :
 - les **rôles** (§1) ;
 - les **principes** : la spécification d'abord ; les tests sont le garde-fou (« un comportement non testé est considéré comme non fait ») ; transparence (l'IA dit ce qu'elle n'a pas fait ou pas vérifié) ;
-- le **cycle d'un ticket** : lecture → plan validé par le porteur → branche → code et tests ensemble → vérifications automatiques → revue automatique (et revue de sécurité sur les zones sensibles) → test du porteur sur le vrai support → fusion par le porteur → journal ;
+- le **cycle d'un ticket** : lecture → plan validé par le porteur → branche → code et tests ensemble → vérifications automatiques → revue automatique (et revue de sécurité sur les zones sensibles) → test du porteur sur le vrai support → relecture du porteur en zone sensible → fusion par l'IA selon le mode de CI (§2.5) → journal ;
 - la **taille d'un ticket** : une session, moins de 10 fichiers, découpé **avant** de commencer ;
 - les **zones sensibles** du projet (authentification, paiement, données personnelles, tout ce qui exécute du contenu externe…) : revue humaine ligne à ligne ;
 - **quand l'IA doit s'arrêter et demander** : spécification ambiguë, nouvelle dépendance, choix non tranché, zone sensible imprévue, test sans rapport qui échoue, ticket plus gros que prévu, action irréversible ;
-- les **règles absolues** (données, sécurité, Git) : jamais de secret dans le dépôt, jamais désactiver un contrôle pour faire passer du code, jamais de nouvelle dépendance sans validation (et vérifier qu'elle existe vraiment sous ce nom : une IA peut inventer un nom de paquet), jamais d'accès à la production, jamais de fusion par l'IA ;
+- les **règles absolues** (données, sécurité, Git) : jamais de secret dans le dépôt, jamais désactiver un contrôle pour faire passer du code, jamais de nouvelle dépendance sans validation (et vérifier qu'elle existe vraiment sous ce nom : une IA peut inventer un nom de paquet), jamais d'accès à la production, jamais de fusion dans la branche principale sans CI verte ni accord du porteur, jamais de fusion avec `--admin` ;
 - la **continuité entre sessions** (suivi, journal, ADR).
 
 ### 5.3 Glossaire
@@ -232,7 +236,7 @@ Ajouter ici tout ce que le POC révèle comme risque (bibliothèque de contenus 
 Langues (code, commentaires, documents), **arborescence exacte**, nommage, règles du langage, **couches et sens des imports**, validation des données extérieures, gestion des erreurs, journaux sans données sensibles, interface (aucune couleur ni aucun texte en dur), reprise du code du POC, commentaires qui citent les identifiants d'exigences, Git, dépendances (versions exactes), **numéros de version** de tout ce qui est versionné (application, service, contrat d'API, schémas de base, contenus embarqués), journal des changements. Règles numérotées (`CONV-xx`).
 
 ### 9.2 Definition of Done et stratégie de tests
-- **DoD** en deux listes : ce que l'IA coche (tests qui couvrent chaque critère, vérifications vertes, aucun test désactivé, conventions respectées, erreurs gérées, documents mis à jour, journal à jour) et ce que fait le porteur (plan validé, test sur le support réel, revue des zones sensibles, fusion). L'IA recopie la liste dans chaque PR.
+- **DoD** en deux listes : ce que l'IA coche (tests qui couvrent chaque critère, vérifications vertes, aucun test désactivé, conventions respectées, erreurs gérées, documents mis à jour, journal à jour) et ce que fait le porteur (plan validé, test sur le support réel, revue des zones sensibles avant leur fusion, accord pour la fusion dans la branche principale). L'IA recopie la liste dans chaque PR.
 - **Stratégie de tests** : principes (aucun service réel appelé, heure et hasard injectés, tests indépendants, un test qui échoue n'est jamais masqué), niveaux de tests, **cas obligatoires par partie**, doubles des services extérieurs, **données de test toujours fictives**, seuils de couverture qui ne baissent jamais, traçabilité exigence → test.
 - Les essais payants (jeu de test d'une IA, par exemple) sont **lancés à la main, avec accord**, jamais par la CI.
 
@@ -240,7 +244,7 @@ Langues (code, commentaires, documents), **arborescence exacte**, nommage, règl
 - Chaque outil **vérifié avant d'être proposé** : existence sous ce nom exact, version, maintenance, usage, **compatibilité entre eux**.
 - Les règles des conventions **traduites en règles automatiques** (lint, typage, hooks, CI), avec la liste de ce qui reste à la revue humaine.
 - Hooks avant commit (secrets, branche principale interdite, format du message), CI qui bloque la fusion (sur GitHub Actions, ou CI locale dont le statut est vérifié avant chaque fusion), audit des dépendances, scripts d'installation désactivés sauf exceptions listées.
-- **Permissions de l'IA** dans son outil : refusé (lire les secrets, forcer un envoi, fusionner, accéder aux serveurs, publier), demandé (ajouter une dépendance, dépense), permis (lire, tester, commiter sur une branche de ticket).
+- **Permissions de l'IA** dans son outil : refusé (lire les secrets, forcer un envoi, fusionner avec `--admin`, accéder aux serveurs, publier), demandé (fusionner, décidé par un hook de garde des fusions qui ne laisse passer seule que la fusion dans la branche de jalon quand le mode autonome le permet, `SKILL.md` §4 ; ajouter une dépendance, dépense), permis (lire, tester, commiter sur une branche de ticket).
 - Les décisions qui coûtent (abonnement de l'hébergeur de code, minutes de CI) sont **vérifiées** puis posées au porteur.
 - Le **premier ticket** installe l'outillage et prouve qu'il bloque ce qu'il doit bloquer.
 
