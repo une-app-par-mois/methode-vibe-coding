@@ -7,7 +7,7 @@ description: Démarrer ou outiller une app ou un projet 100 % vibe codé (l'IA �
 
 Méthode tirée de deux expériences : le modèle `une-app-par-mois/app-template` (petites apps 100 % locales, publiées en open source) et le projet quiz-lecons (app mobile avec serveur, 17 jours, ~400 PR). Principe : **l'IA écrit le code, les tests et la documentation ; le porteur décide, valide les plans, teste et relit les zones sensibles.** La qualité du code dépend de la qualité de ce que l'IA lit et des contrôles que la machine impose.
 
-Tout échange avec le porteur se fait en français. Toute décision lui est posée sous forme de choix (2 à 4 options, recommandation en premier), jamais seulement écrite dans un document.
+Tout échange avec le porteur se fait en français. Toute décision lui est posée sous forme de choix (2 à 4 options, recommandation en premier), jamais seulement écrite dans un document. Seule exception : les décisions automatiques, quand le porteur a choisi un mode autonome (§4).
 
 ## 1. Choisir le niveau
 
@@ -92,12 +92,12 @@ Lire le dépôt, puis proposer un plan (QCM) qui ajoute ce qui manque, dans cet 
 
 Le cycle est dans le `CLAUDE.md` du modèle ; ses points essentiels :
 
-- Plan court validé avant tout code, sauf ticket marqué « trivial ».
+- Plan court validé avant tout code, sauf ticket marqué « trivial » ; en mode autonome, plan annoncé sans l'attendre, sauf zone sensible ou décision réservée.
 - Ticket = une intention, une session, moins de 10 fichiers, découpé **avant**.
 - Test écrit d'abord et vu en échec ; un bogue corrigé commence par un test qui le reproduit.
 - `/code-review` sur chaque ticket, `/security-review` en zone sensible.
 - Fusion par l'IA selon le mode de CI (section 2) : vers `main` seulement CI toute verte (ou statut `ci-local` vérifié) et branche à jour ; en zone sensible, après la relecture du porteur. Jamais `--admin`, aucune branche supprimée.
-- PR avec la DoD cochée et « ce qui n'a pas été vérifié ».
+- PR avec la DoD cochée, « Décisions automatiques à relire » (mode autonome) et « ce qui n'a pas été vérifié ».
 - `ETAT.md` remplacé (100 lignes au plus), `PROMPTS.md` complété aux étapes importantes.
 
 ### Permissions et mode autonome
@@ -114,7 +114,7 @@ Deux réglages du porteur, qu'il est seul à changer : des règles « ask » pro
 
 | Réglage | Valeurs | Effet |
 | --- | --- | --- |
-| `niveau` | `manuel` (défaut) · `ticket` · `jalon` | `ticket` : l'IA valide elle-même son plan et prend la recommandation de chaque choix technique ou d'architecture, notée sous « Choix automatiques » dans le ticket et la PR, jusqu'à la PR. `jalon` : de plus, elle enchaîne les tickets du jalon dans leur ordre. |
+| `niveau` | `manuel` (défaut) · `ticket` · `jalon` | `manuel` : toute décision est posée au porteur. `ticket` : l'IA annonce son plan sans l'attendre (sauf zone sensible ou décision réservée) et prend les **décisions automatiques** (ci-dessous) jusqu'à la PR. `jalon` : de plus, elle enchaîne les tickets du jalon dans leur ordre, ou par lots (« Travail par lot »). |
 | `zoneSensible` | `pause` (défaut) · `sans-pause` | `pause` : un ticket sensible attend la relecture du porteur. `sans-pause` : deux revues de sécurité (`/security-review`, puis un sous-agent qui n'a pas écrit le code) ; le porteur relit tous les tickets sensibles avant la fusion du jalon dans `main`. |
 | `fusionJalon` | `manuelle` (défaut) · `automatique` | `automatique` (avec `niveau` `jalon`) : l'IA fusionne seule dans la branche de jalon, après `/code-review` et un statut de CI vérifié. |
 
@@ -123,10 +123,44 @@ Quel que soit le réglage, l'accord du porteur reste obligatoire pour :
 - toute dépense, quota compris ;
 - une nouvelle dépendance ;
 - une action extérieure ou irréversible ;
-- un choix de produit ou de sécurité ;
+- une décision réservée (ci-dessous) ;
 - le changement d'un réglage.
 
 L'IA s'arrête après deux échecs de suite d'une même vérification.
+
+### Décisions réservées et décisions automatiques
+
+Avec `niveau` `ticket` ou `jalon` (depuis 1.5.0 ; décision du porteur du 2026-11-27 sur Ki&La, reprise le 2026-11-30) :
+
+- **Réservées au porteur**, toujours posées en QCM :
+  - le cadrage et ses validations (cadrage, PRD, charte et maquettes, documents du niveau renforcé), le niveau, le mode et le lieu de la CI ;
+  - la sécurité, les règles absolues, les données personnelles, la conformité ;
+  - une dépendance nouvelle ou une dépense ;
+  - une contradiction avec un document validé, maquette comprise ;
+  - une zone sensible (plan et relecture avant fusion, selon `zoneSensible`) ;
+  - une action irréversible ou extérieure au dépôt ;
+  - un choix sans recommandation nette.
+- **Automatiques**, pour tout le reste quand l'IA a une recommandation nette (spécification absente ou ambiguë, texte, affichage, découpage d'un ticket, cas limite, architecture interne) : l'IA applique sa recommandation sans poser la question, continue, et ajoute une ligne à `docs/DECISIONS.md` (date, ticket, question, options, choix, raison, état). Chaque PR les liste dans « Décisions automatiques à relire ». Le porteur en annule une quand il veut ; la correction passe par un ticket. En fin de jalon, l'IA dit combien de décisions automatiques ont été annulées ; s'il y en a beaucoup, on resserre la liste des décisions réservées.
+- **Contradicteur** : avant la PR d'un ticket qui a des décisions automatiques, l'IA lance le sous-agent `contradicteur` (`references/contradicteur.md`, copié dans `.claude/agents/` par le modèle), en lecture seule, sans lui donner son raisonnement. Par décision :
+  - « contestée » avec un argument convaincant : l'IA change, et la ligne devient « changée après contradiction » ;
+  - « contestée » sans argument convaincant : l'IA garde, et la ligne devient « contestée, maintenue : <raison> » ;
+  - « à réserver au porteur » : la question lui est posée.
+
+  La PR liste les décisions contestées en premier.
+- **File du porteur** : une question réservée qui ne fait que manquer de recommandation nette, ou qui ajuste une décision du porteur sur un cas limite, ne bloque pas le ticket si elle est facile à défaire (aucune donnée effacée ni réécrite, pas de migration, pas de texte légal ni de déclaration aux stores). L'IA applique son option, la note « en attente du porteur » dans `docs/QUESTIONS.md` et pose toute la file en QCM en fin de jalon. Les écarts avec la maquette, la sécurité, les règles absolues, les données, la conformité, les dépendances et l'irréversible restent posés sur le moment. Aucun agent ne tranche un cas réservé au porteur.
+
+Motif : sur Ki&La, le porteur validait la recommandation dans l'immense majorité des cas. Les contrôles automatiques, la relecture de fin et le journal rattrapent mieux une recommandation fausse qu'une question posée à chaque fois.
+
+### Travail par lot
+
+Avec `niveau` `jalon`, les tickets peuvent avancer par lots de 2 à 4 :
+
+1. **Séance de lancement** : tickets sans dépendance entre eux et avec peu de fichiers communs. Le sous-agent `pre-analyse` (`references/pre-analyse.md`) sort les questions prévisibles de chaque ticket ; le porteur y répond en une fois.
+2. **Développement** : au plus 3 agents `codeur` (`references/codeur.md`) en parallèle, chacun dans son worktree (`npm ci && npm run prepare` pour que les hooks y tournent). Ils ne posent aucune question : un point nouveau est appliqué et noté, ou mis « en attente du porteur ». Un agent n'écrit que dans la fiche de son ticket ; les fichiers partagés (`ETAT.md`, `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/QUESTIONS.md`…) ne sont touchés qu'à l'intégration.
+3. **Intégration** : l'IA principale seule lance `/code-review`, le contradicteur et `/security-review`. Elle ouvre les PR et les fusionne une par une dans la branche du jalon (garde des fusions, `fusionJalon`), puis fusionne la branche du jalon dans les branches restantes par `git merge`, jamais par rebase.
+4. **Séance de clôture** : le porteur reçoit la file de questions, les décisions à relire et ce qu'il faut vérifier sur le vrai support. Ménage des worktrees et des caches, avec son accord.
+
+Un cas réservé attend la séance suivante, et le ticket concerné n'est pas fusionné avant la réponse. Seule une action irréversible ou extérieure se pose sur le moment.
 
 Un hook `PreToolUse` de Claude Code décide de chaque fusion, à la place d'une règle « ask ». Il n'accepte qu'une seule forme exacte, `gh pr merge <n> --repo <dépôt> --merge|--squash --match-head-commit <sha>`, et refuse ou demande tout le reste. Il ne permet seul que la fusion dans la branche de jalon, et seulement si le réglage le dit, si la CI du commit exact est verte et si la PR ne touche aucun garde-fou. Il lit les fichiers de la PR par `gh api …/pulls/<n>/files`, anciens noms des fichiers renommés compris, compte les `CLAUDE.md` de tout niveau et `.mcp.json` comme garde-fous, compare `REPO` comme texte, et refuse toute fin sans décision (piège `EXIT`).
 

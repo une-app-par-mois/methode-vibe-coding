@@ -63,3 +63,10 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | La CI locale appelle `gh` depuis un script : sans jeton dans le bac à sable | Le porteur lance la CI et la vérification du statut (`!`) |
 | Un hook de garde refusait les commandes dont le texte cite une fusion ou un secret | Écrire ces textes dans un fichier (outil d'écriture), puis `--body-file`, `git commit -F` ou un script. En `ultra`, `--body-file` est refusé : le texte d'une PR qui cite une fusion passe par le porteur |
 
+## Leçons de Ki&La : décisions automatiques (2026-11-27)
+
+| Piège vécu | Parade |
+| --- | --- |
+| Le porteur validait la recommandation de l'IA dans l'immense majorité des cas : chaque question l'interrompait pour rien | Décisions automatiques en mode autonome, notées dans `docs/DECISIONS.md` et relues dans la PR ; décisions réservées toujours posées (SKILL.md §4) |
+| Une recommandation fausse passe plus facilement quand personne ne la pose | Contradicteur en lecture seule avant chaque PR ; bilan des décisions annulées en fin de jalon. Sur Ki&La, son premier passage a fait changer une décision et en a fait remonter deux au porteur |
+| Les questions faciles à défaire bloquaient des tickets entiers | File du porteur (`docs/QUESTIONS.md`), posée en lot en fin de jalon |
