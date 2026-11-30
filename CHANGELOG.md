@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.6.0] — 2026-11-30
+
+- Rôles de la méthode en agents du plugin (`agents/`) : `projectManager` (Chef de projet), `designer`, `developer` (Développeur), `architect` (Architecte), `reviewer` (Relecteur), sous les codes du glossaire de pixel-atelier. Lancés par `claude --agent methode-vibe-coding:<rôle>` ; le Rôle se lit dans le transcript (`agent-setting`).
+
 ## [1.5.0] — 2026-11-30
 
 - Décisions réservées et décisions automatiques (§4), reprises de la PR #1 (Ki&La, 2026-11-27) et rattachées au mode autonome : en `ticket` ou `jalon`, l'IA applique sa recommandation nette hors des décisions réservées, la note dans `docs/DECISIONS.md` et la liste dans la PR ; en `manuel`, tout reste posé au porteur. Contradicteur avant chaque PR, file du porteur (`docs/QUESTIONS.md`), bilan des annulations en fin de jalon.

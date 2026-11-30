@@ -46,6 +46,7 @@ Il couvre :
 | `skills/methode-vibe-coding/references/preparation-renforcee.md` | Préparation complète du niveau renforcé |
 | `skills/methode-vibe-coding/references/lecons.md` | Pièges vécus et parades |
 | `skills/methode-vibe-coding/references/glossaire.md` | Mots et abréviations de la méthode |
+| `agents/<rôle>.md` | Les cinq Rôles (`projectManager`, `designer`, `developer`, `architect`, `reviewer`), lancés par `claude --agent methode-vibe-coding:<rôle>` |
 
 ## Mettre à jour
 
