@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0] — 2026-11-30
+
+- Décisions réservées et décisions automatiques (§4), reprises de la PR #1 (Ki&La, 2026-11-27) et rattachées au mode autonome : en `ticket` ou `jalon`, l'IA applique sa recommandation nette hors des décisions réservées, la note dans `docs/DECISIONS.md` et la liste dans la PR ; en `manuel`, tout reste posé au porteur. Contradicteur avant chaque PR, file du porteur (`docs/QUESTIONS.md`), bilan des annulations en fin de jalon.
+- Travail par lot (§4, `niveau` `jalon`) : pré-analyse, 3 agents `codeur` au plus en worktrees, intégration par l'IA principale, séances de lancement et de clôture. Définitions d'agents : `references/contradicteur.md`, `references/pre-analyse.md`, `references/codeur.md`, copiées dans `.claude/agents/` par le modèle.
+- Glossaire : « Contradicteur », « Décision automatique », « File du porteur », « Travail par lot ». Leçons de Ki&La.
+
 ## [1.4.2] — 2026-11-30
 
 - Aligné sur le modèle `app-template` (garde des fusions et profil `ultra` durcis après revue) : en `ultra`, seuls des `gh pr` sortent du bac à sable, sans `--body-file`, `-F`, autre `--repo` ni substitution ; aucune commande `git` exclue, `git commit` reste dedans, les push reviennent au porteur (§4).
