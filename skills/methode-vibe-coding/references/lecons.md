@@ -63,6 +63,18 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | La CI locale appelle `gh` depuis un script : sans jeton dans le bac à sable | Le porteur lance la CI et la vérification du statut (`!`) |
 | Un hook de garde refusait les commandes dont le texte cite une fusion ou un secret | Écrire ces textes dans un fichier (outil d'écriture), puis `--body-file`, `git commit -F` ou un script. En `ultra`, `--body-file` est refusé : le texte d'une PR qui cite une fusion passe par le porteur |
 
+## Leçons de pixel-atelier : profil libre (2026-12-02)
+
+| Piège vécu | Parade |
+| --- | --- |
+| En `ultra`, le porteur faisait une dizaine de gestes par ticket (build, push, CI locale, PR, `git pull`, suivi) | Profil `libre`, hors du bac à sable, choisi exprès ; options `fusionMain`, `envoiGroupe` et `zoneSensible` `sans-relecture`, chacune oui ou non (SKILL.md §4) |
+| Hors du bac à sable, plus rien n'empêche l'IA d'écrire le réglage du mode autonome ni le profil en place | Les options qui ouvrent `main` et `groupe/*` exigent ces deux fichiers verrouillés (`sudo chattr +i`), lus par `lsattr` ; tout doute vaut « non » |
+| Une ancienne copie d'`ultra` dans `settings.local.json` n'avait pas la règle `groupe/*`, déplacée de `settings.json` vers les profils | Les options exigent aussi le profil `libre` en place (`sandbox.enabled` à `false`) ; le porteur recopie son profil après chaque changement des profils |
+| `--body-file` permis tel quel aurait publié `.env` dans une PR | `--body-file` limité à un `.md` réel (lien résolu) du projet ou d'un dossier temporaire, jamais sous `.env*` ni `.git` ; sans cette garde, il reste interdit |
+| La fusion vers `main` ne lisait pas l'en-tête de la PR du jalon | Jalon sensible par ses fichiers ou par l'en-tête « Zone sensible » ; `sans-relecture` exigé |
+| Lancé depuis un worktree, le hook git d'envoi cherchait l'aide dans le worktree | Lire l'aide dans le dépôt principal (`git rev-parse --git-common-dir`) |
+| Le verrou n'arrête pas une IA qui réécrit un hook ou place un faux `lsattr` dans le `PATH` | Limite écrite et acceptée par le porteur en choisissant `libre` : les hooks arrêtent les erreurs, pas un contournement |
+
 ## Leçons de Ki&La : décisions automatiques (2026-11-27)
 
 | Piège vécu | Parade |
