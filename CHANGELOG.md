@@ -2,7 +2,7 @@
 
 ## [1.7.1] — 2026-12-02
 
-- Règles de refus de `gh pr` (§4, modèle `app-template`) : une option est refusée comme un mot (` -R x`, `-Rx`, `'-R'`, `-R` avant la sous-commande), jamais un mot qui la contient. `*-R*` refusait une PR dont le fichier du corps était sous `…-Repos-…` ; `* -F *` laissait passer `-Fx` et `"-F"`. `comment` et `review` sans `-F`. Leçons de pixel-atelier (ticket 050).
+- Règles de refus de `gh pr` (§4, modèle `app-template`) : `-R`, `-F` et `-B` refusés comme options (` -R x`, `-Rx`, `'-R'`, avant la sous-commande), jamais un mot qui les contient ; booléens courts groupables refusés (`-dR`, `-cF` : formes longues) ; tabulation, saut de ligne, `\`, `gh pr new`, `GH_REPO`, `GH_HOST` refusés ; `-R` sur `comment` et `review`. Dans pixel-atelier, `*-R*` refusait un corps de PR sous `…-Repos-…` ; dans le modèle, `* -F *` et `*-R *` laissaient passer `-Fx`, `"-F"`, `-dR`. `tests-modele.sh` lit les règles comme Claude Code et prouve chacune par un cas. Leçons de pixel-atelier (ticket 050).
 
 ## [1.7.0] — 2026-12-02
 
