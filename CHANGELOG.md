@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0] — 2026-12-02
+
+- Profil `libre` (§4) : toute commande hors du bac à sable, choisi exprès et moins sûr ; interdits d'`ultra`, plus `gh auth`, jetons GitHub, `sudo`. L'IA lance elle-même push de ticket, CI locale et PR.
+- Mode autonome : `zoneSensible` `sans-relecture` (deux revues de sécurité, aucune relecture du porteur, même avant `main`) ; options du profil `libre`, chacune oui ou non : `fusionMain` (l'IA fusionne le jalon dans `main` après la recette et la CI) et `envoiGroupe` (l'IA envoie la branche de groupe). Elles exigent le profil en place et le réglage et `settings.local.json` verrouillés (`chattr +i`).
+- `git push *groupe/*` passe de `settings.json` aux profils `strict`, `moyen` et `ultra` ; garde des envois vers `groupe/*` dans le modèle.
+- Glossaire : « Profil libre ». Leçons de pixel-atelier (ticket 049).
+
 ## [1.6.0] — 2026-11-30
 
 - Rôles de la méthode en agents du plugin (`agents/`) : `projectManager` (Chef de projet), `designer`, `developer` (Développeur), `architect` (Architecte), `reviewer` (Relecteur), sous les codes du glossaire de pixel-atelier. Lancés par `claude --agent methode-vibe-coding:<rôle>` ; le Rôle se lit dans le transcript (`agent-setting`).
