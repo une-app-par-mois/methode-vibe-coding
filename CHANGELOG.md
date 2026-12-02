@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.7.1] — 2026-12-02
+
+- Règles de refus de `gh pr` (§4, modèle `app-template`) : une option est refusée comme un mot (` -R x`, `-Rx`, `'-R'`, `-R` avant la sous-commande), jamais un mot qui la contient. `*-R*` refusait une PR dont le fichier du corps était sous `…-Repos-…` ; `* -F *` laissait passer `-Fx` et `"-F"`. `comment` et `review` sans `-F`. Leçons de pixel-atelier (ticket 050).
+
 ## [1.7.0] — 2026-12-02
 
 - Profil `libre` (§4) : toute commande hors du bac à sable, choisi exprès et moins sûr ; interdits d'`ultra`, plus `gh auth`, jetons GitHub, `sudo`. L'IA lance elle-même push de ticket, CI locale et PR.
