@@ -3,6 +3,7 @@
 ## [1.7.1] — 2026-12-02
 
 - Règles de refus de `gh pr` (§4, modèle `app-template`) : `-R`, `-F` et `-B` refusés comme options (` -R x`, `-Rx`, `'-R'`, avant la sous-commande), jamais un mot qui les contient ; booléens courts groupables refusés (`-dR`, `-cF` : formes longues) ; tabulation, saut de ligne, `\`, `gh pr new`, `GH_REPO`, `GH_HOST` refusés ; `-R` sur `comment` et `review`. Dans pixel-atelier, `*-R*` refusait un corps de PR sous `…-Repos-…` ; dans le modèle, `* -F *` et `*-R *` laissaient passer `-Fx`, `"-F"`, `-dR`. `tests-modele.sh` lit les règles comme Claude Code et prouve chacune par un cas. Leçons de pixel-atelier (ticket 050).
+- Liste fermée des sous-commandes `gh pr` (§4, modèle) : `checkout`, `close`, `reopen`, `ready`, `lock`, `unlock`, `update-branch`, `revert`, `gh co` et toute option avant la sous-commande refusés ; `comment` et `review` sans `--approve`, `--edit-last` ni `--delete-last`. En `libre`, une garde qui lit le texte n'arrête pas une commande fabriquée par le shell. Leçons de pixel-atelier (ticket 053).
 
 ## [1.7.0] — 2026-12-02
 
