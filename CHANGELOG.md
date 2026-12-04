@@ -4,6 +4,7 @@
 
 - Mode autonome (§4) : option `creationJalon` du profil `libre` (avec `envoiGroupe` `ia`) : l'IA crée la branche d'un jalon par `git push -u origin groupe/jalon-<n>-<nom>` seule, exactement sur le `main` de GitHub (`git ls-remote`), sans commit en plus et absente de GitHub ; préréglage « autonomie complète » complété.
 - Modèle `app-template` : `autonomie.sh` et la garde des envois (`guard-groupe.sh`) ; l'URL lue par `ls-remote` doit être l'URL d'envoi (`--get-url` : `insteadOf` et `pushInsteadOf` asymétriques), réglages trompeurs forcés, ni invite ni entrée standard. Leçons de pixel-atelier (ticket 055).
+- Modèle, après revue du report : la borne de création est vérifiée dans `scripts/hooks/pre-push` (refs réellement envoyées : même nom, ni suppression ni envoi forcé, création seule dans l'envoi, URL de `REPO`) ; la garde exige la racine du projet comme dossier courant ; le porteur crée les autres branches de groupe avec `NOUVEAU_GROUPE=1` en préfixe ; `git switch --no-track`.
 
 ## [1.8.0] — 2026-12-04
 

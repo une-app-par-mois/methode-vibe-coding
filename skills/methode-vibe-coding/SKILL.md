@@ -120,7 +120,7 @@ Deux réglages du porteur, qu'il est seul à changer : des règles « ask » pro
 | `fusionJalon` | `manuelle` (défaut) · `automatique` | `automatique` (avec `niveau` `jalon`) : l'IA fusionne seule dans la branche de jalon, après `/code-review` et un statut de CI vérifié. |
 | `fusionMain` | `manuelle` (défaut) · `automatique` | Profil `libre` seulement. `automatique` (avec `niveau` `jalon`) : l'IA fusionne la branche du jalon dans `main` (`--squash`), après la recette du jalon et un statut de CI vert sur le commit exact, si la PR ne touche aucun garde-fou ; un jalon sensible exige `sans-relecture`. |
 | `envoiGroupe` | `porteur` (défaut) · `ia` | Profil `libre` seulement. `ia` : l'IA envoie elle-même la branche de groupe ou de jalon (`git push origin groupe/<nom>`, commande seule, branche existante). |
-| `creationJalon` | `porteur` (défaut) · `ia` | Profil `libre` seulement, avec `envoiGroupe` `ia`. `ia` : l'IA crée la branche d'un nouveau jalon (`git push -u origin groupe/jalon-<n>-<nom>`, commande seule), **exactement sur le `main` de GitHub**, lu par `git ls-remote`, sans commit en plus : aucun commit de l'IA ne devient un point de départ protégé (Semgrep). |
+| `creationJalon` | `porteur` (défaut) · `ia` | Profil `libre` seulement, avec `envoiGroupe` `ia`. `ia` : l'IA crée la branche d'un nouveau jalon (`git push -u origin groupe/jalon-<n>-<nom>`, commande seule), **exactement sur le `main` de GitHub**, lu par `git ls-remote`, sans commit en plus, seule dans l'envoi : à sa création, aucun commit de l'IA n'en est le départ (Semgrep) ; ensuite, `envoiGroupe` permet de l'avancer. Le contrôle qui compte est le hook `pre-push`, qui voit les refs vraiment envoyées ; la garde de Claude Code, qui ne lit que le texte, exige en plus la racine du projet comme dossier courant. Le porteur crée les autres branches de groupe avec `NOUVEAU_GROUPE=1` en préfixe. |
 
 `fusionMain`, `envoiGroupe` et `creationJalon` ne comptent que si le profil `libre` est en place (le `.claude/settings.local.json` du projet lève le bac à sable) et si le réglage et ce fichier sont **verrouillés** par le porteur (`sudo chattr +i`, lu par `lsattr`) : hors du bac à sable, rien d'autre n'empêcherait l'IA de les réécrire. Un fichier illisible, invalide ou non verrouillé vaut « non ». La garde des fusions et une garde des envois (hook sur `git push … groupe/`) le vérifient. Pour changer un réglage, le porteur lève le verrou (`sudo chattr -i`), modifie, reverrouille.
 
@@ -128,7 +128,7 @@ Quel que soit le réglage, l'accord du porteur reste obligatoire pour :
 - la fusion dans `main`, sauf `fusionMain` ;
 - toute dépense, quota compris ;
 - une nouvelle dépendance ;
-- une action extérieure ou irréversible ;
+- une action extérieure ou irréversible, sauf ce que permettent `fusionMain`, `envoiGroupe` et `creationJalon` ;
 - une décision réservée (ci-dessous) ;
 - le changement d'un réglage.
 
