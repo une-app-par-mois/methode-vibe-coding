@@ -90,6 +90,16 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | Un commit d'environ 8000 fichiers vu par le porteur ; `git add dossier/` passe les refus de `git add -A` | `pre-commit` refuse plus de 500 fichiers indexés ; `pre-push` recompte chaque commit (un `--amend` passait, reproduit en revue) ; exception en préfixe par le porteur |
 | Le porteur ne voyait pas qu'une session l'attendait | Hook `Notification` + `notify-send`, push mobile par `/config` ; ni courriel ni service tiers |
 
+## Leçons de pixel-atelier : création d'une branche de jalon (2026-12-04)
+
+| Piège vécu | Parade |
+| --- | --- |
+| Le porteur créait chaque branche de jalon à la main : un geste par jalon, en autonomie complète | Option `creationJalon` (profil `libre`, avec `envoiGroupe`) : création par l'IA, bornée à une branche **exactement sur le `main` de GitHub**, sans commit en plus |
+| Comparer à `origin/main` local : une ref périmée ou déplacée compterait | Lire `main` sur GitHub (`git ls-remote` sur l'URL d'envoi) |
+| `ls-remote` suit `url.*.insteadOf`, l'envoi `pushInsteadOf` : deux lignes de `.git/config` faisaient lire le `main` d'un autre dépôt pendant que l'envoi partait vers GitHub (seconde revue de sécurité, reproduit) | Exiger `git ls-remote --get-url <url>` = l'URL d'envoi ; forcer `core.sshCommand`, `http.proxy`, `http.sslVerify` sur la ligne de commande ; limite notée pour les autres réglages écrits exprès |
+| Un appel réseau dans un `pre-push`, au milieu de la boucle qui lit les lignes de git sur l'entrée standard | `</dev/null` et `GIT_TERMINAL_PROMPT=0` : ni ligne avalée, ni invite qui bloque |
+| La garantie ne couvre que la création : avec `envoiGroupe`, l'IA peut ensuite avancer la branche | Limite écrite ; rendre bloquant le contrôle « départ Semgrep inchangé » hors de `main` si le porteur le veut |
+
 ## Leçons de Ki&La : décisions automatiques (2026-11-27)
 
 | Piège vécu | Parade |

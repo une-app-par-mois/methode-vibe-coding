@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.9.0] — 2026-12-04
+
+- Mode autonome (§4) : option `creationJalon` du profil `libre` (avec `envoiGroupe` `ia`) : l'IA crée la branche d'un jalon par `git push -u origin groupe/jalon-<n>-<nom>` seule, exactement sur le `main` de GitHub (`git ls-remote`), sans commit en plus et absente de GitHub ; préréglage « autonomie complète » complété.
+- Modèle `app-template` : `autonomie.sh` et la garde des envois (`guard-groupe.sh`) ; l'URL lue par `ls-remote` doit être l'URL d'envoi (`--get-url` : `insteadOf` et `pushInsteadOf` asymétriques), réglages trompeurs forcés, ni invite ni entrée standard. Leçons de pixel-atelier (ticket 055).
+
 ## [1.8.0] — 2026-12-04
 
 - Mode autonome (§4) : découper un ticket est une décision automatique (arrêt seulement si le périmètre produit change) ; fichiers générés non comptés dans les 10 fichiers ; un geste demandé au porteur cite le réglage qui l'éviterait ; préréglage « autonomie complète » ; mode auto de Claude Code (`autoMode`, `$defaults`, règles étroites) ; notifications quand une session attend (`notify-send`, push mobile), prérequis du mode autonome.
