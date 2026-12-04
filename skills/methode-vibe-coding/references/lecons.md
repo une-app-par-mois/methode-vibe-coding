@@ -90,6 +90,28 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | Un commit d'environ 8000 fichiers vu par le porteur ; `git add dossier/` passe les refus de `git add -A` | `pre-commit` refuse plus de 500 fichiers indexés ; `pre-push` recompte chaque commit (un `--amend` passait, reproduit en revue) ; exception en préfixe par le porteur |
 | Le porteur ne voyait pas qu'une session l'attendait | Hook `Notification` + `notify-send`, push mobile par `/config` ; ni courriel ni service tiers |
 
+## Leçons de pixel-atelier : création d'une branche de jalon (2026-12-04)
+
+| Piège vécu | Parade |
+| --- | --- |
+| Le porteur créait chaque branche de jalon à la main : un geste par jalon, en autonomie complète | Option `creationJalon` (profil `libre`, avec `envoiGroupe`) : création par l'IA, bornée à une branche **exactement sur le `main` de GitHub**, sans commit en plus |
+| Comparer à `origin/main` local : une ref périmée ou déplacée compterait | Lire `main` sur GitHub (`git ls-remote` sur l'URL d'envoi) |
+| `ls-remote` suit `url.*.insteadOf`, l'envoi `pushInsteadOf` : deux lignes de `.git/config` faisaient lire le `main` d'un autre dépôt pendant que l'envoi partait vers GitHub (seconde revue de sécurité, reproduit) | Exiger `git ls-remote --get-url <url>` = l'URL d'envoi ; forcer `core.sshCommand`, `http.proxy`, `http.sslVerify` sur la ligne de commande ; limite notée pour les autres réglages écrits exprès |
+| Un appel réseau dans un `pre-push`, au milieu de la boucle qui lit les lignes de git sur l'entrée standard | `</dev/null` et `GIT_TERMINAL_PROMPT=0` : ni ligne avalée, ni invite qui bloque |
+| La garantie ne couvre que la création : avec `envoiGroupe`, l'IA peut ensuite avancer la branche | Limite écrite ; rendre bloquant le contrôle « départ Semgrep inchangé » hors de `main` si le porteur le veut |
+| Modèle : la borne posée dans une garde de Claude Code (PreToolUse) vérifiait le projet, mais l'envoi part du dossier courant de la session : depuis un second clone, un commit de l'IA devenait le départ du jalon (revue du report, reproduit) | La garde exige `cwd` = racine du projet, comme celle de `gh pr` ; la vérification qui compte va dans le hook `pre-push`, qui tourne dans le vrai dépôt |
+| Une garde qui lit le texte suppose que `git push -u origin X` envoie `refs/heads/X` vers `refs/heads/X`, rien d'autre : faux avec `remote.origin.push` (rembobinage d'un autre jalon, tag créé), `push.followTags` (un tag part avec la branche), deux `pushurl` (la seconde jamais vérifiée), `push.default` `upstream` (la branche suit `main`) | `pre-push`, ligne par ligne et une fois par URL : même nom des deux côtés (`HEAD` résolue en sa branche, `HEAD` détachée refusée), ni suppression ni envoi forcé, création seule dans l'envoi, URL de `REPO` ; recette `git switch --no-track -c …` |
+| `merge-base --is-ancestor` déréférence un tag vers son commit : un tag déplacé en avant passait pour une avance (seconde revue du report, reproduit) | Sous `refs/tags/*`, toute mise à jour d'un tag existant est refusée |
+| Avec `push.followTags` (réglage global courant), un tag local partait avec un simple envoi de ticket, et `release.yml` se déclenche sur `v*.*.*` | Toute ref `refs/tags/*` refusée par `pre-push`, sauf `NOUVEAU_TAG=1` en préfixe, posé par le porteur seul, dans son terminal (la garde des envois refuse ce préfixe à l'IA) ; il n'ouvre ni l'envoi forcé ni la suppression d'un tag |
+| Un autre clone n'a pas de `pre-push` (`core.hooksPath` est local) : la garde laissait partir un envoi de ticket depuis un dossier sans hook | La garde exige, pour tout envoi, `cwd` = racine du projet et `core.hooksPath` = `scripts/hooks` |
+| `zero` écrit en 40 zéros : dans un dépôt sha256, toute création était refusée, et une suppression vue comme autre chose | Empreinte nulle reconnue à toute longueur (`case "$sha" in *[!0]*)`) |
+| Entre la lecture de la garde et l'envoi, un processus d'arrière-plan peut déplacer la branche (TOCTOU) | `pre-push` compare l'empreinte réellement envoyée ; ssh sans invite (`BatchMode=yes`) pour ne pas attendre le délai du hook |
+| `git send-pack`, `receive-pack` et `http-push` envoient sans le mot de l'envoi et sans `pre-push` (relecture indépendante du report) | La garde des envois les refuse où qu'ils soient cités |
+| `gh api -if …/releases` ou `-iX POST` : options courtes groupées que la garde ne lisait pas, une release et son tag créés sans `NOUVEAU_TAG` | Tout groupe d'options à un tiret qui contient `X`, `f` ou `F` compte comme écriture |
+| L'URL d'envoi n'était vérifiée qu'à la création d'un jalon : un `pushurl` envoyait un ticket ailleurs | `REPO` rempli, tout envoi part vers ce dépôt sur GitHub, URL d'envoi et URL lue identiques |
+| git saute sans rien dire un hook non exécutable, et le hook qui tourne est celui de la copie de travail | La garde exige `scripts/hooks/pre-push` exécutable et `scripts/hooks/` identique à `origin/main` ; un hook changé est envoyé par le porteur |
+| Une garde qui lit le texte des commandes : chaque revue en trouvait un nouveau contournement (`$'\147\150'`, `trap`, `git -c alias.x=!…`, programmes qui lancent leurs arguments ; pixel-atelier, ticket 065, neuf revues) | La garder comme fil d'alerte (erreurs, formes simples), limites écrites ; la barrière est hors du texte : jeton `gh` hors de portée de l'IA |
+
 ## Leçons de Ki&La : décisions automatiques (2026-11-27)
 
 | Piège vécu | Parade |

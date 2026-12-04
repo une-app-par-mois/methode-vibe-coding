@@ -37,7 +37,7 @@ Les mots et abréviations de la méthode de travail (cycle de ticket, CI, garde-
 | PR | Pull Request : demande de fusion d'une branche, avec sa description, sa CI et sa revue. |
 | PRD | Product Requirements Document : document des exigences du produit, numérotées et vérifiables. |
 | Profil de permissions | Jeu de règles de Claude Code (`strict`, `moyen`, `ultra`, `libre`) que le porteur copie dans `.claude/settings.local.json` pour réduire les demandes d'accord ; les interdits du projet restent actifs. |
-| Profil libre | Profil de permissions hors du bac à sable, choisi exprès et moins sûr : l'IA envoie, lance la CI et ouvre les PR elle-même ; ses options (`fusionMain`, `envoiGroupe`) ne comptent que si le réglage et le profil en place sont verrouillés (`chattr +i`). |
+| Profil libre | Profil de permissions hors du bac à sable, choisi exprès et moins sûr : l'IA envoie, lance la CI et ouvre les PR elle-même ; ses options (`fusionMain`, `envoiGroupe`, `creationJalon`) ne comptent que si le réglage et le profil en place sont verrouillés (`chattr +i`). |
 | PROMPTS.md | Journal des prompts clés : ce que l'IA a fait, ce que le porteur a corrigé. |
 | QCM | Question à choix multiples : forme sous laquelle l'IA vous pose chaque décision, sa recommandation en premier. |
 | Rebase | Réécriture de l'historique d'une branche ; interdite sur une branche déjà envoyée. |

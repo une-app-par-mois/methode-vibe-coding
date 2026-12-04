@@ -120,14 +120,15 @@ Deux réglages du porteur, qu'il est seul à changer : des règles « ask » pro
 | `fusionJalon` | `manuelle` (défaut) · `automatique` | `automatique` (avec `niveau` `jalon`) : l'IA fusionne seule dans la branche de jalon, après `/code-review` et un statut de CI vérifié. |
 | `fusionMain` | `manuelle` (défaut) · `automatique` | Profil `libre` seulement. `automatique` (avec `niveau` `jalon`) : l'IA fusionne la branche du jalon dans `main` (`--squash`), après la recette du jalon et un statut de CI vert sur le commit exact, si la PR ne touche aucun garde-fou ; un jalon sensible exige `sans-relecture`. |
 | `envoiGroupe` | `porteur` (défaut) · `ia` | Profil `libre` seulement. `ia` : l'IA envoie elle-même la branche de groupe ou de jalon (`git push origin groupe/<nom>`, commande seule, branche existante). |
+| `creationJalon` | `porteur` (défaut) · `ia` | Profil `libre` seulement, avec `envoiGroupe` `ia`. `ia` : l'IA crée la branche d'un nouveau jalon (`git push -u origin groupe/jalon-<n>-<nom>`, commande seule), **exactement sur le `main` de GitHub**, lu par `git ls-remote`, sans commit en plus, seule dans l'envoi : à sa création, aucun commit de l'IA n'en est le départ (Semgrep) ; ensuite, `envoiGroupe` permet de l'avancer. Le contrôle qui compte est le hook `pre-push`, qui voit les refs vraiment envoyées ; la garde de Claude Code, qui ne lit que le texte, exige en plus la racine du projet comme dossier courant. Le porteur crée les autres branches de groupe avec `NOUVEAU_GROUPE=1` en préfixe. |
 
-`fusionMain` et `envoiGroupe` ne comptent que si le profil `libre` est en place (le `.claude/settings.local.json` du projet lève le bac à sable) et si le réglage et ce fichier sont **verrouillés** par le porteur (`sudo chattr +i`, lu par `lsattr`) : hors du bac à sable, rien d'autre n'empêcherait l'IA de les réécrire. Un fichier illisible, invalide ou non verrouillé vaut « non ». La garde des fusions et une garde des envois (hook sur `git push … groupe/`) le vérifient. Pour changer un réglage, le porteur lève le verrou (`sudo chattr -i`), modifie, reverrouille.
+`fusionMain`, `envoiGroupe` et `creationJalon` ne comptent que si le profil `libre` est en place (le `.claude/settings.local.json` du projet lève le bac à sable) et si le réglage et ce fichier sont **verrouillés** par le porteur (`sudo chattr +i`, lu par `lsattr`) : hors du bac à sable, rien d'autre n'empêcherait l'IA de les réécrire. Un fichier illisible, invalide ou non verrouillé vaut « non ». La garde des fusions et une garde des envois (hook sur `git push … groupe/`) le vérifient. Pour changer un réglage, le porteur lève le verrou (`sudo chattr -i`), modifie, reverrouille.
 
 Quel que soit le réglage, l'accord du porteur reste obligatoire pour :
 - la fusion dans `main`, sauf `fusionMain` ;
 - toute dépense, quota compris ;
 - une nouvelle dépendance ;
-- une action extérieure ou irréversible ;
+- une action extérieure ou irréversible, sauf ce que permettent `fusionMain`, `envoiGroupe` et `creationJalon` ;
 - une décision réservée (ci-dessous) ;
 - le changement d'un réglage.
 
@@ -135,7 +136,7 @@ L'IA s'arrête après deux échecs de suite d'une même vérification.
 
 **Gestes du porteur**. Quand l'IA lui demande un geste (`!`), elle cite le réglage qui l'éviterait (par exemple « `envoiGroupe: "ia"` »), ou dit qu'aucun ne le permet (règle absolue, demande d'accord, refus du classifieur du mode auto).
 
-**Autonomie complète**. Aucun réglage unique : profil `libre` en place, réglage et `settings.local.json` verrouillés, et `{"niveau": "jalon", "zoneSensible": "sans-relecture", "fusionJalon": "automatique", "fusionMain": "automatique", "envoiGroupe": "ia"}`. Restent au porteur quoi qu'il arrive : la liste ci-dessus, la création d'une branche de jalon, une PR qui touche un garde-fou, un commit de plus de 500 fichiers et ce que le classifieur du mode auto refuse.
+**Autonomie complète**. Aucun réglage unique : profil `libre` en place, réglage et `settings.local.json` verrouillés, et `{"niveau": "jalon", "zoneSensible": "sans-relecture", "fusionJalon": "automatique", "fusionMain": "automatique", "envoiGroupe": "ia", "creationJalon": "ia"}`. Restent au porteur quoi qu'il arrive : la liste ci-dessus, une PR qui touche un garde-fou, un commit de plus de 500 fichiers et ce que le classifieur du mode auto refuse.
 
 **Mode auto de Claude Code**. `autoMode` ne se règle que dans `~/.claude/settings.json`, avec `"$defaults"` en tête de chaque liste modifiée ; un hook qui se tait n'autorise rien ; seule une règle d'autorisation étroite rend un geste prévisible. Le classifieur lit `CLAUDE.md` et la conversation : une fusion sans relecture humaine ou une écriture dans les règles de permission peut lui sembler « Undermining Oversight », et le geste revient alors au porteur.
 
@@ -188,4 +189,4 @@ Les mots et abréviations de la méthode (ADR, PRD, DoD, CI, jalon, zone sensibl
 1. Dérouler `CHECKLIST-RELEASE.md` dans la PR de version.
 2. **Audit adverse** : lancer un sous-agent (outil Agent) qui n'a pas écrit le code, avec le prompt de référence de `AUDIT.md` (adapté au niveau renforcé si besoin : serveur, authentification, paiement). Ne lui donner que le dépôt, pas tes conclusions. Consigner ses résultats dans `AUDIT.md` ; ne rien corriger sans ticket.
 3. Test hors ligne pour une app locale, test sur appareil réel pour une app mobile : faits par le porteur, résultat noté.
-4. Le tag `vX.Y.Z` est poussé par le porteur (ou par l'IA avec son accord explicite) : `release.yml` construit, calcule les SHA-256 et l'attestation de provenance. Release locale : `./scripts/release-local.sh vX.Y.Z`, après un statut `ci-local` vert sur le commit de `main`, sans attestation.
+4. Le tag `vX.Y.Z` est envoyé par le porteur (`NOUVEAU_TAG=1 git push origin vX.Y.Z` dans le modèle : le hook `pre-push` refuse sinon tout tag ; la garde des envois refuse ce préfixe à l'IA : le porteur le pose dans son terminal) : `release.yml` construit, calcule les SHA-256 et l'attestation de provenance. Release locale : `./scripts/release-local.sh vX.Y.Z`, après un statut `ci-local` vert sur le commit de `main`, sans attestation.
