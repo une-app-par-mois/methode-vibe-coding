@@ -4,7 +4,7 @@
 
 - Mode autonome (§4) : option `creationJalon` du profil `libre` (avec `envoiGroupe` `ia`) : l'IA crée la branche d'un jalon par `git push -u origin groupe/jalon-<n>-<nom>` seule, exactement sur le `main` de GitHub (`git ls-remote`), sans commit en plus et absente de GitHub ; préréglage « autonomie complète » complété.
 - Modèle `app-template` : `autonomie.sh` et la garde des envois (`guard-groupe.sh`) ; l'URL lue par `ls-remote` doit être l'URL d'envoi (`--get-url` : `insteadOf` et `pushInsteadOf` asymétriques), réglages trompeurs forcés, ni invite ni entrée standard. Leçons de pixel-atelier (ticket 055).
-- Modèle, après revue du report : la borne de création est vérifiée dans `scripts/hooks/pre-push` (refs réellement envoyées : même nom, ni suppression ni envoi forcé, création seule dans l'envoi, URL de `REPO`) ; la garde exige la racine du projet comme dossier courant ; le porteur crée les autres branches de groupe avec `NOUVEAU_GROUPE=1` en préfixe ; `git switch --no-track`.
+- Modèle, après revue du report : la borne de création est vérifiée dans `scripts/hooks/pre-push` (refs réellement envoyées : même nom, `HEAD` résolue en sa branche ; ni suppression ni envoi forcé, tag déplacé compris ; création seule dans l'envoi, URL de `REPO`) ; toute ref `refs/tags/*` refusée sauf `NOUVEAU_TAG=1` en préfixe, par le porteur (décision du 2026-12-04 : un `push.followTags` emmenait un tag local avec un envoi de ticket) ; empreinte nulle de toute longueur (sha256) ; la garde exige, pour tout envoi, la racine du projet comme dossier courant et `core.hooksPath` = `scripts/hooks` ; le porteur crée les autres branches de groupe avec `NOUVEAU_GROUPE=1` en préfixe ; `git switch --no-track`.
 
 ## [1.8.0] — 2026-12-04
 
