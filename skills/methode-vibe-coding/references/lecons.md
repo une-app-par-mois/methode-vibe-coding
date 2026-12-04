@@ -78,6 +78,18 @@ App mobile + proxy, vibe codée en 17 jours : ~336 fiches de ticket, ~400 PR, 15
 | Lancé depuis un worktree, le hook git d'envoi cherchait l'aide dans le worktree | Lire l'aide dans le dépôt principal (`git rev-parse --git-common-dir`) |
 | Le verrou n'arrête pas une IA qui réécrit un hook ou place un faux `lsattr` dans le `PATH` | Limite écrite et acceptée par le porteur en choisissant `libre` : les hooks arrêtent les erreurs, pas un contournement |
 
+## Leçons de pixel-atelier : gestes en autonomie (2026-12-04)
+
+| Piège vécu | Parade |
+| --- | --- |
+| En mode auto, `gh pr create` refusé par le classifieur (« Undermining Oversight »), puis accepté, puis refusé sans motif : `Bash(*)` n'y compte pas | Règle étroite `Bash(gh pr create *)` dans le profil `libre`, résolue avant le classifieur |
+| Avec cette règle, une PR serait partie sans question vers upstream après un `gh repo set-default` (seconde revue de sécurité) | `gh repo set-default` refusé ; la garde de `gh pr` exige `origin` seul marqué, son URL, aucun `url.*.insteadOf` ni `GH_REPO` |
+| Le classifieur refuse aussi à l'IA d'écrire les règles de permission, même avec l'accord du porteur | Le porteur lance le script de ces règles (`!`) ; l'IA ne contourne pas |
+| Le porteur se croyait en « autonomie complète » et recevait des demandes de gestes | Préréglage documenté ; chaque geste demandé cite le réglage qui l'éviterait |
+| QCM « d'un bloc ou scinder » en mode `jalon`, pour 13 fichiers dont 1 généré | Découpage = décision automatique ; fichiers générés non comptés ; arrêt seulement si le périmètre produit change |
+| Un commit d'environ 8000 fichiers vu par le porteur ; `git add dossier/` passe les refus de `git add -A` | `pre-commit` refuse plus de 500 fichiers indexés ; `pre-push` recompte chaque commit (un `--amend` passait, reproduit en revue) ; exception en préfixe par le porteur |
+| Le porteur ne voyait pas qu'une session l'attendait | Hook `Notification` + `notify-send`, push mobile par `/config` ; ni courriel ni service tiers |
+
 ## Leçons de Ki&La : décisions automatiques (2026-11-27)
 
 | Piège vécu | Parade |

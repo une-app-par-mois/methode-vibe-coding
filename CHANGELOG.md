@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.8.0] — 2026-12-04
+
+- Mode autonome (§4) : découper un ticket est une décision automatique (arrêt seulement si le périmètre produit change) ; fichiers générés non comptés dans les 10 fichiers ; un geste demandé au porteur cite le réglage qui l'éviterait ; préréglage « autonomie complète » ; mode auto de Claude Code (`autoMode`, `$defaults`, règles étroites) ; notifications quand une session attend (`notify-send`, push mobile), prérequis du mode autonome.
+- Profil `libre` : règle étroite `Bash(gh pr create *)` ; `gh repo set-default` refusé dans tous les profils ; cible de `gh` vérifiée par la garde de `gh pr`.
+- Hooks Git (§3, modèle `app-template`) : plus de 500 fichiers dans un commit refusés (`pre-commit`, puis chaque commit en `pre-push`), sauf variable posée par le porteur en préfixe. Leçons de pixel-atelier (ticket 054).
+
 ## [1.7.1] — 2026-12-02
 
 - Règles de refus de `gh pr` (§4, modèle `app-template`) : `-R`, `-F` et `-B` refusés comme options (` -R x`, `-Rx`, `'-R'`, avant la sous-commande), jamais un mot qui les contient ; booléens courts groupables refusés (`-dR`, `-cF` : formes longues) ; `\` (continuation de ligne, écrit `\\` dans la règle), une URL de PR (`*://*/pull*`, insensible à la casse du schéma ; une autre URL, comme la ligne d'attribution, reste permise dans un corps), `gh pr new`, `GH_REPO`, `GH_HOST` refusés ; `-R` sur `comment` et `review` ; pas de règle de tabulation ni de saut de ligne (Claude Code normalise les blancs ; corps sur plusieurs lignes permis). Dans pixel-atelier, `*-R*` refusait un corps de PR sous `…-Repos-…` ; dans le modèle, `* -F *` et `*-R *` laissaient passer `-Fx`, `"-F"`, `-dR`. `tests-modele.sh` compare les règles comme Claude Code 2.1.336 (blancs normalisés, `\*` et `\\` échappés) et prouve chacune par un cas. Leçons de pixel-atelier (ticket 050).
