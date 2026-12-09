@@ -54,7 +54,7 @@ Trois modes, choisis au cadrage ; **par jalon par défaut** (décision du porteu
 Règles communes, quel que soit le mode :
 
 - Chaque ticket garde sa branche `ticket/…`, son plan validé, ses tests et sa PR.
-- Fusion dans une branche de groupe : après `./scripts/test.sh` et `/code-review`, sans CI, en gardant les commits (`gh pr merge <n> --merge --match-head-commit <sha>`) pour que gitleaks les parcoure tous à la CI du groupe.
+- Fusion dans une branche de groupe : après `./scripts/test.sh`, `/code-review` et, en CI locale, la CI sur le dernier commit de la PR (`./scripts/ci-local.sh --verify <sha>`, voir plus bas) ; avec GitHub Actions, aucune CI à ce stade (elle tourne à la PR vers `main`). En gardant les commits (`gh pr merge <n> --merge --match-head-commit <sha>`) pour que gitleaks les parcoure tous à la CI du groupe.
 - Fusion vers `main` : CI toute verte sur le dernier commit (CI locale : `./scripts/ci-local.sh --verify <sha>`) et branche à jour de `main` (`git merge-base --is-ancestor origin/main <sha>`, sinon fusionner `main`, jamais de rebase), `--squash`.
 - **Zone sensible** : le ticket reste dans son groupe, avec `/security-review` et la relecture du porteur **avant** sa fusion dans le groupe.
 - Les workflows ne tournent que sur les PR vers `main` (`pull_request: branches: [main]`), ce que le modèle fait déjà.
