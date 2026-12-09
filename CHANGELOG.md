@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.9.1] — 2026-12-09
+  
+  - Modes de CI (§2) : contradiction levée sur la fusion dans une branche de groupe. En CI locale, `./scripts/ci-local.sh --verify <sha>` passe avant **chaque** fusion, vers un groupe comme 
+  vers `main` ; avec GitHub Actions, aucune CI avant la PR vers `main`. Leçon de pixel-atelier (jalon 6).
+
 ## [1.9.0] — 2026-12-04
 
 - Mode autonome (§4) : option `creationJalon` du profil `libre` (avec `envoiGroupe` `ia`) : l'IA crée la branche d'un jalon par `git push -u origin groupe/jalon-<n>-<nom>` seule, exactement sur le `main` de GitHub (`git ls-remote`), sans commit en plus et absente de GitHub ; préréglage « autonomie complète » complété.
